@@ -1,9 +1,12 @@
-# Goal - to ensure my running applcation is free from OWASP top 10 security issues
+
 name: OWASP ZAP DAST Scan
 
 on:
   workflow_call:
-    
+    secrets:
+      EC2_HOST:
+        required: true
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -13,12 +16,12 @@ jobs:
 
       - name: wait for services to be healthy
         run: |
-            timeout 60s bash -c 'until curl -s http://${{secrets.EC2_HOST}}:8080 > dev/null; do sleep 5; done'
+          timeout 60s bash -c 'until curl -s http://${{ secrets.EC2_HOST }}:8080 > /dev/null; do sleep 5; done'
 
       - name: OWASP ZAP Baseline Scan
         uses: zaproxy/action-baseline@v0.15.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          target: 'http:${{secrets.EC2_HOST}}:8080'
+          target: 'http://${{ secrets.EC2_HOST }}:8080'
           fail_action: false
           allow_issue_writing: false

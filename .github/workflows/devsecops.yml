@@ -50,6 +50,5 @@ jobs:
     dast-scan:
         needs: [Deploy]
         uses: ./.github/workflows/dast.yml
-        secrets: inherit
-        with:
-            target_url: 'http://${{secrets.EC2_HOST}}:8080'
+        secrets:
+            EC2_HOST: ${{ secrets.EC2_HOST }}
